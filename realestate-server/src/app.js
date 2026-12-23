@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { apiLimiter } from './middleware/rateLimiters.js'
+import adminRoutes from './routes/adminRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import healthRoutes from './routes/healthRoutes.js'
 
@@ -40,6 +41,7 @@ export function createApp() {
 
   app.use('/api/v1/health', healthRoutes)
   app.use('/api/v1/auth', authRoutes)
+  app.use('/api/v1/admin', adminRoutes)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

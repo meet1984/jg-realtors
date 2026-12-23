@@ -22,6 +22,21 @@ export function errorHandler(err, _req, res, _next) {
     })
   }
 
+  if (err?.name === 'MulterError') {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Each image must be 5 MB or smaller.'
+        : err.code === 'LIMIT_FILE_COUNT'
+          ? 'You can upload up to 12 images at once.'
+          : 'Invalid file upload request.'
+    return res.status(400).json({
+      error: {
+        code: err.code || 'UPLOAD_ERROR',
+        message,
+      },
+    })
+  }
+
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({
       error: {
