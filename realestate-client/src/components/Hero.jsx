@@ -6,12 +6,13 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion'
-import { EDITORIAL_IMAGES, PROPERTIES } from '../data/properties'
 import { EASE_ARCHITECTURAL } from './motion/motionTokens'
 import { Reveal } from './motion/Reveal'
 
-export function Hero() {
-  const featured = PROPERTIES[0]
+const HERO_IMAGE_URL =
+  'https://images.unsplash.com/photo-1760261131012-f63e216ecdb9?auto=format&fit=crop&w=2400&q=85'
+
+export function Hero({ featuredProperty = null, children }) {
   const heroRef = useRef(null)
   const prefersReducedMotion = useReducedMotion()
 
@@ -33,8 +34,8 @@ export function Hero() {
           transition={{ duration: 1.35, ease: EASE_ARCHITECTURAL }}
         >
           <img
-            src={EDITORIAL_IMAGES.hero.url}
-            alt={EDITORIAL_IMAGES.hero.alt}
+            src={HERO_IMAGE_URL}
+            alt="Sunlit minimalist stone courtyard with still reflection pool and architectural arches"
             className="hero__image"
             loading="eager"
             fetchPriority="high"
@@ -49,7 +50,7 @@ export function Hero() {
           <Reveal immediate delay={0.1} y={18} duration={0.8}>
             <p className="hero__eyebrow">
               <span className="hero__eyebrow-rule" aria-hidden="true" />
-              <span>New Delhi &middot; Gurugram &middot; North Goa</span>
+              <span>Private Architectural Real Estate</span>
             </p>
           </Reveal>
 
@@ -61,13 +62,19 @@ export function Hero() {
 
           <Reveal immediate delay={0.36} y={20} duration={0.85}>
             <p className="hero__subtitle">
-              Three private residences defined by hand-cut Dholpur limestone,
-              uninterrupted Aravalli glazing, and restored Goan laterite.
+              Discover curated residences managed directly through our private
+              catalog.
             </p>
           </Reveal>
         </div>
 
-        <Reveal immediate delay={0.48} y={18} duration={0.85}>
+        {children ? (
+          <Reveal immediate delay={0.44} y={18} duration={0.85}>
+            {children}
+          </Reveal>
+        ) : null}
+
+        <Reveal immediate delay={0.5} y={18} duration={0.85}>
           <div className="hero__footer-bar">
             <div className="hero__actions">
               <Link to="/listings" className="btn-primary">
@@ -78,17 +85,20 @@ export function Hero() {
               </Link>
             </div>
 
-            <Link
-              to={`/listings?property=${featured.id}`}
-              className="hero__featured"
-            >
-              <span className="hero__featured-label">Featured Residence</span>
-              <span className="hero__featured-title">{featured.name}</span>
-              <span className="hero__featured-meta tabular-nums">
-                {featured.location} &middot;{' '}
-                <span className="hero__featured-price">{featured.price}</span>
-              </span>
-            </Link>
+            {featuredProperty ? (
+              <Link
+                to={`/listings/${featuredProperty.id}`}
+                className="hero__featured"
+              >
+                <span className="hero__featured-label">Featured Residence</span>
+                <span className="hero__featured-title">
+                  {featuredProperty.title}
+                </span>
+                <span className="hero__featured-meta tabular-nums">
+                  {featuredProperty.locality}, {featuredProperty.city}
+                </span>
+              </Link>
+            ) : null}
           </div>
         </Reveal>
       </div>

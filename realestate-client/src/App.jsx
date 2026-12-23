@@ -13,6 +13,7 @@ import { About } from './pages/About'
 import { Contact } from './pages/Contact'
 import { Home } from './pages/Home'
 import { Listings } from './pages/Listings'
+import { PropertyDetail } from './pages/PropertyDetail'
 import { AdminDashboard } from './pages/admin/AdminDashboard'
 import { AdminEnquiries } from './pages/admin/AdminEnquiries'
 import { AdminLogin } from './pages/admin/AdminLogin'
@@ -94,6 +95,14 @@ function AppRoutes() {
           element={
             <PublicShell cursorActive={cursorActive}>
               <Listings onCursorChange={handleCursorChange} />
+            </PublicShell>
+          }
+        />
+        <Route
+          path="/listings/:id"
+          element={
+            <PublicShell cursorActive={false}>
+              <PropertyDetail />
             </PublicShell>
           }
         />

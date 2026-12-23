@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
-import { EDITORIAL_IMAGES } from '../data/properties'
 import { ParallaxImage } from './motion/ParallaxImage'
 import { Reveal } from './motion/Reveal'
+
+const STUDY_PRIMARY_URL =
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85'
+const STUDY_SECONDARY_URL =
+  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85'
 
 export function EditorialPhilosophy({ compact = false }) {
   if (compact) {
@@ -31,10 +35,9 @@ export function EditorialPhilosophy({ compact = false }) {
 
               <Reveal delay={0.16} y={20} className="philosophy__compact-body">
                 <p className="philosophy__prose">
-                  Every residence in the collection begins with regional craft:
-                  hand-cut Dholpur stone in Chattarpur Farms, Aravalli-facing
-                  glazing in DLF Phase 5, and restored laterite masonry opened
-                  to the monsoon in Assagao.
+                  We represent residences built around natural stone, generous
+                  daylight, and calm spatial flow — curated directly and updated
+                  in real time from our private database.
                 </p>
                 <Link to="/about" className="vertical-card__cta">
                   Read Full Philosophy
@@ -74,18 +77,17 @@ export function EditorialPhilosophy({ compact = false }) {
 
             <Reveal delay={0.18} y={22} className="philosophy__prose-grid">
               <p className="philosophy__prose">
-                Every residence in the collection begins with geology and craft:
-                hand-cut Dholpur stone wrapped around a sunken reflection
-                courtyard in Chattarpur Farms, or restored laterite masonry
-                opened to the monsoon in Assagao. We favor surfaces that deepen
-                with weather rather than imitate novelty.
+                Every residence in our portfolio begins with geology and craft:
+                natural regional stone, honest joinery, and sheltered courtyards
+                shaped for heat, breeze, and monsoon. We favor surfaces that
+                deepen with time rather than imitate novelty.
               </p>
 
               <p className="philosophy__prose">
                 Architecture is equally defined by what it leaves unbuilt. From
-                floor-to-ceiling glazing framing the Aravalli horizon in DLF
-                Phase 5 to shaded teak pavilions between garden and room, each
-                home pairs generous daylight with private stillness.
+                floor-to-ceiling glazing framing wide horizons to shaded
+                verandas between garden and room, each home pairs generous
+                daylight with private stillness.
               </p>
             </Reveal>
           </div>
@@ -99,8 +101,8 @@ export function EditorialPhilosophy({ compact = false }) {
           >
             <figure className="editorial-figure__inner">
               <ParallaxImage
-                src={EDITORIAL_IMAGES.philosophyPrimary.url}
-                alt={EDITORIAL_IMAGES.philosophyPrimary.alt}
+                src={STUDY_PRIMARY_URL}
+                alt="Contemporary architectural residence framed by warm natural light, stone, and generous glazing"
                 frameClassName="editorial-figure__frame editorial-figure__frame--landscape"
                 className="editorial-figure__img"
                 range={28}
@@ -123,8 +125,8 @@ export function EditorialPhilosophy({ compact = false }) {
           >
             <figure className="editorial-figure__inner">
               <ParallaxImage
-                src={EDITORIAL_IMAGES.philosophySecondary.url}
-                alt={EDITORIAL_IMAGES.philosophySecondary.alt}
+                src={STUDY_SECONDARY_URL}
+                alt="Quiet architectural interior showcasing clean spatial proportion and daylight planes"
                 frameClassName="editorial-figure__frame editorial-figure__frame--portrait"
                 className="editorial-figure__img"
                 range={40}

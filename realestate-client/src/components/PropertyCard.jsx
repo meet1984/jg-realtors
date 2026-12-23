@@ -1,15 +1,49 @@
 import { Link } from 'react-router-dom'
+import {
+  formatArea,
+  formatInrPrice,
+  formatPropertyStatus,
+  formatPropertyType,
+  resolveImageUrl,
+} from '../utils/formatters'
 import { ParallaxImage } from './motion/ParallaxImage'
+
+function buildSummarySpecs(property) {
+  const parts = []
+  if (property.bedrooms > 0) {
+    parts.push(`${property.bedrooms} Bed${property.bedrooms === 1 ? '' : 's'}`)
+  }
+  if (property.bathrooms > 0) {
+    parts.push(
+      `${property.bathrooms} Bath${property.bathrooms === 1 ? '' : 's'}`,
+    )
+  }
+  if (property.areaSqft > 0) {
+    parts.push(formatArea(property.areaSqft))
+  }
+  parts.push(formatPropertyType(property.propertyType))
+  return parts.join(' · ')
+}
+
+function truncateText(text, max = 140) {
+  const clean = String(text || '').trim()
+  if (clean.length <= max) return clean
+  return `${clean.slice(0, max).trim()}…`
+}
 
 export function PropertyCard({
   property,
-  variant = 'vertical',
+  variant = 'grid',
   offset = false,
-  isActive = false,
-  to,
-  onSelect,
   onCursorChange,
 }) {
+  const detailPath = `/listings/${property.id}`
+  const coverUrl = resolveImageUrl(property.coverImage?.filePath)
+  const priceLabel = formatInrPrice(property.priceInr, property.purpose)
+  const specsLine = buildSummarySpecs(property)
+  const locationLine = `${property.locality}, ${property.city}`
+  const excerpt = truncateText(property.description, variant === 'feature' ? 180 : 120)
+
   const handleCardEnter = (event) => {
     if (event.pointerType === 'mouse') {
       onCursorChange?.(true)
@@ -20,194 +54,181 @@ export function PropertyCard({
     onCursorChange?.(false)
   }
 
-  const handleAction = () => {
+  const handleNavigate = () => {
     onCursorChange?.(false)
-    onSelect?.(property.id)
   }
 
-  const renderMediaTrigger = (className, mediaNode, label) => {
-    if (to) {
+  const renderMedia = (frameClassName, imgClassName, range) => {
+    if (!coverUrl) {
       return (
-        <Link
-          to={to}
-          className={className}
-          aria-label={label}
-          onClick={() => onCursorChange?.(false)}
+        <div
+          className={`property-card__placeholder ${frameClassName}`}
+          aria-hidden="true"
         >
-          {mediaNode}
-        </Link>
+          <span>{formatPropertyType(property.propertyType)}</span>
+        </div>
       )
     }
 
     return (
-      <button
-        type="button"
-        className={className}
-        onClick={handleAction}
-        aria-label={label}
-      >
-        {mediaNode}
-      </button>
-    )
-  }
-
-  const renderTitleTrigger = () => {
-    if (to) {
-      return (
-        <Link
-          to={to}
-          className="property-card__title-btn"
-          onClick={() => onCursorChange?.(false)}
-        >
-          {property.name}
-        </Link>
-      )
-    }
-
-    return (
-      <button
-        type="button"
-        className="property-card__title-btn"
-        onClick={handleAction}
-      >
-        {property.name}
-      </button>
+      <ParallaxImage
+        src={coverUrl}
+        alt={property.title}
+        frameClassName={frameClassName}
+        className={imgClassName}
+        range={range}
+        scale={1.12}
+      />
     )
   }
 
   if (variant === 'feature') {
     return (
       <article
-        className={`feature-card property-card--cursor${
-          isActive ? ' feature-card--active' : ''
-        }`}
+        className="feature-card property-card--cursor"
         onPointerEnter={handleCardEnter}
         onPointerLeave={handleCardLeave}
       >
-        {renderMediaTrigger(
-          'feature-card__media-btn',
-          <ParallaxImage
-            src={property.cardImage.url}
-            alt={property.cardImage.alt}
-            frameClassName="feature-card__media"
-            className="feature-card__img"
-            range={34}
-            scale={1.12}
-          />,
-          `Inspect ${property.name}`,
-        )}
+        <Link
+          to={detailPath}
+          className="feature-card__media-btn"
+          aria-label={`View ${property.title}`}
+          onClick={handleNavigate}
+        >
+          {renderMedia('feature-card__media', 'feature-card__img', 34)}
+        </Link>
 
         <div className="feature-card__body">
           <div className="feature-card__meta-top">
-            <span className="property-card__index">
-              {property.index} &middot; Feature Residence
-            </span>
+            <div className="property-card__badges">
+              <span className="status-pill">
+                {property.purpose === 'rent' ? 'For Rent' : 'For Sale'}
+              </span>
+              <span className={`status-pill status-pill--${property.status}`}>
+                {formatPropertyStatus(property.status)}
+              </span>
+            </div>
             <span className="property-card__price tabular-nums">
-              {property.price}
+              {priceLabel}
             </span>
           </div>
 
           <div className="feature-card__copy">
-            <p className="property-card__location">{property.location}</p>
-            <h3 className="feature-card__title">{renderTitleTrigger()}</h3>
-            <p className="feature-card__tagline">{property.tagline}</p>
+            <p className="property-card__location">{locationLine}</p>
+            <h3 className="feature-card__title">
+              <Link
+                to={detailPath}
+                className="property-card__title-btn"
+                onClick={handleNavigate}
+              >
+                {property.title}
+              </Link>
+            </h3>
+            <p className="feature-card__tagline">{excerpt}</p>
           </div>
 
           <dl className="feature-card__specs">
-            {property.specGrid.map((spec) => (
-              <div key={spec.label} className="feature-card__spec-item">
-                <dt className="spec-item__label">{spec.label}</dt>
-                <dd className="spec-item__value tabular-nums">{spec.value}</dd>
-              </div>
-            ))}
+            <div className="feature-card__spec-item">
+              <dt className="spec-item__label">Bedrooms</dt>
+              <dd className="spec-item__value tabular-nums">
+                {property.bedrooms > 0 ? property.bedrooms : '—'}
+              </dd>
+            </div>
+            <div className="feature-card__spec-item">
+              <dt className="spec-item__label">Bathrooms</dt>
+              <dd className="spec-item__value tabular-nums">
+                {property.bathrooms > 0 ? property.bathrooms : '—'}
+              </dd>
+            </div>
+            <div className="feature-card__spec-item">
+              <dt className="spec-item__label">Built Area</dt>
+              <dd className="spec-item__value tabular-nums">
+                {formatArea(property.areaSqft)}
+              </dd>
+            </div>
+            <div className="feature-card__spec-item">
+              <dt className="spec-item__label">Type</dt>
+              <dd className="spec-item__value">
+                {formatPropertyType(property.propertyType)}
+              </dd>
+            </div>
           </dl>
 
           <div className="feature-card__footer">
-            {to ? (
-              <Link
-                to={to}
-                className="btn-secondary"
-                onClick={() => onCursorChange?.(false)}
-              >
-                Inspect Residence
-              </Link>
-            ) : (
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={handleAction}
-                aria-pressed={isActive}
-              >
-                {isActive ? 'Viewing Residence Dossier' : 'Inspect Residence'}
-              </button>
-            )}
+            <Link
+              to={detailPath}
+              className="btn-secondary"
+              onClick={handleNavigate}
+            >
+              View Residence
+            </Link>
           </div>
         </div>
       </article>
     )
   }
 
+  const isVertical = variant === 'vertical'
+  const mediaFrameClass = isVertical
+    ? `vertical-card__media ${
+        offset ? 'vertical-card__media--portrait' : 'vertical-card__media--tall'
+      }`
+    : 'grid-card__media'
+
   return (
     <article
-      className={`vertical-card property-card--cursor${
-        isActive ? ' vertical-card--active' : ''
-      }`}
+      className="vertical-card property-card--cursor"
       onPointerEnter={handleCardEnter}
       onPointerLeave={handleCardLeave}
     >
-      {renderMediaTrigger(
-        'vertical-card__media-btn',
-        <ParallaxImage
-          src={property.cardImage.url}
-          alt={property.cardImage.alt}
-          frameClassName={`vertical-card__media ${
-            offset
-              ? 'vertical-card__media--portrait'
-              : 'vertical-card__media--tall'
-          }`}
-          className="vertical-card__img"
-          range={offset ? 32 : 24}
-          scale={1.12}
-        />,
-        `Inspect ${property.name}`,
-      )}
+      <Link
+        to={detailPath}
+        className="vertical-card__media-btn"
+        aria-label={`View ${property.title}`}
+        onClick={handleNavigate}
+      >
+        {renderMedia(mediaFrameClass, 'vertical-card__img', offset ? 30 : 20)}
+      </Link>
 
       <div className="vertical-card__body">
         <div className="vertical-card__meta-top">
-          <span className="property-card__index">{property.index}</span>
+          <div className="property-card__badges">
+            <span className="status-pill">
+              {property.purpose === 'rent' ? 'Rent' : 'Sale'}
+            </span>
+            <span className={`status-pill status-pill--${property.status}`}>
+              {formatPropertyStatus(property.status)}
+            </span>
+          </div>
           <span className="property-card__price tabular-nums">
-            {property.price}
+            {priceLabel}
           </span>
         </div>
 
-        <p className="property-card__location">{property.location}</p>
+        <p className="property-card__location">{locationLine}</p>
 
-        <h3 className="vertical-card__title">{renderTitleTrigger()}</h3>
-
-        <p className="vertical-card__tagline">{property.tagline}</p>
-
-        <p className="vertical-card__specs tabular-nums">{property.specs}</p>
-
-        {to ? (
+        <h3 className="vertical-card__title">
           <Link
-            to={to}
-            className="vertical-card__cta"
-            onClick={() => onCursorChange?.(false)}
+            to={detailPath}
+            className="property-card__title-btn"
+            onClick={handleNavigate}
           >
-            Inspect Residence
-            <span aria-hidden="true">&rarr;</span>
+            {property.title}
           </Link>
-        ) : (
-          <button
-            type="button"
-            className="vertical-card__cta"
-            onClick={handleAction}
-            aria-pressed={isActive}
-          >
-            {isActive ? 'Viewing Dossier' : 'Inspect Residence'}
-            <span aria-hidden="true">&rarr;</span>
-          </button>
-        )}
+        </h3>
+
+        <p className="vertical-card__tagline">{excerpt}</p>
+
+        <p className="vertical-card__specs tabular-nums">{specsLine}</p>
+
+        <Link
+          to={detailPath}
+          className="vertical-card__cta"
+          onClick={handleNavigate}
+        >
+          View Details
+          <span aria-hidden="true">&rarr;</span>
+        </Link>
       </div>
     </article>
   )

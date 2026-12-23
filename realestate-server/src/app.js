@@ -9,7 +9,9 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { apiLimiter } from './middleware/rateLimiters.js'
 import adminRoutes from './routes/adminRoutes.js'
 import authRoutes from './routes/authRoutes.js'
+import enquiryRoutes from './routes/enquiryRoutes.js'
 import healthRoutes from './routes/healthRoutes.js'
+import propertyRoutes from './routes/propertyRoutes.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const uploadsDir = path.resolve(__dirname, '../uploads')
@@ -41,6 +43,8 @@ export function createApp() {
 
   app.use('/api/v1/health', healthRoutes)
   app.use('/api/v1/auth', authRoutes)
+  app.use('/api/v1/properties', propertyRoutes)
+  app.use('/api/v1/enquiries', enquiryRoutes)
   app.use('/api/v1/admin', adminRoutes)
 
   app.use(notFoundHandler)

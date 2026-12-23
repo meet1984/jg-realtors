@@ -1,10 +1,9 @@
 import { Link, NavLink } from 'react-router-dom'
-import { PROPERTIES } from '../data/properties'
 
 const FOOTER_LINKS = [
   { label: 'Home', to: '/', end: true },
   { label: 'About', to: '/about', end: false },
-  { label: 'Listings', to: '/listings', end: false },
+  { label: 'All Properties', to: '/listings', end: false },
   { label: 'Contact', to: '/contact', end: false },
 ]
 
@@ -19,8 +18,8 @@ export function Footer() {
               <span>Jassi</span>
             </Link>
             <p className="site-footer__summary">
-              Private architectural residences across New Delhi, Gurugram, and
-              North Goa.
+              Private architectural residences managed directly with verified
+              listings and personal viewings.
             </p>
           </div>
 
@@ -46,25 +45,30 @@ export function Footer() {
           </nav>
 
           <div className="site-footer__col">
-            <p className="site-footer__label">Residences</p>
+            <p className="site-footer__label">Portal</p>
             <ul className="site-footer__list">
-              {PROPERTIES.map((property) => (
-                <li key={property.id}>
-                  <Link
-                    to={`/listings?property=${property.id}`}
-                    className="site-footer__link"
-                  >
-                    {property.name}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link to="/listings?purpose=sale" className="site-footer__link">
+                  Properties for Sale
+                </Link>
+              </li>
+              <li>
+                <Link to="/listings?purpose=rent" className="site-footer__link">
+                  Properties for Rent
+                </Link>
+              </li>
+              <li>
+                <Link to="/admin" className="site-footer__link">
+                  Admin Login
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="site-footer__bottom">
           <p className="site-footer__locations">
-            New Delhi &middot; Gurugram &middot; North Goa
+            Jassi &middot; Curated Real Estate
           </p>
           <p className="site-footer__meta">
             Private appointments upon request
