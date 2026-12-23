@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorState, LoadingState } from '../../components/FeedbackStates'
 import { adminApi } from '../../services/adminApi'
@@ -29,6 +29,7 @@ export function AdminPropertyForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [form, setForm] = useState(EMPTY_FORM)
   const [images, setImages] = useState([])
@@ -36,7 +37,7 @@ export function AdminPropertyForm() {
   const [loading, setLoading] = useState(isEdit)
   const [loadError, setLoadError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
-  const [formError, setFormError] = useState('')
+  const [formError, setFormError] = useState(location.state?.uploadError || '')
   const [formSuccess, setFormSuccess] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -250,13 +251,23 @@ export function AdminPropertyForm() {
       } else {
         const created = await adminApi.createProperty(payload)
         const newId = created.data.id
+        let uploadError = ''
         if (queuedFiles.length > 0) {
-          await adminApi.uploadImages(
-            newId,
-            queuedFiles.map((item) => item.file),
-          )
+          try {
+            await adminApi.uploadImages(
+              newId,
+              queuedFiles.map((item) => item.file),
+            )
+          } catch (uploadErr) {
+            uploadError =
+              uploadErr.message ||
+              'Property was created, but some photos could not be uploaded. Please retry below.'
+          }
         }
-        navigate(`/admin/properties/${newId}/edit`, { replace: true })
+        navigate(`/admin/properties/${newId}/edit`, {
+          replace: true,
+          state: uploadError ? { uploadError } : undefined,
+        })
       }
     } catch (err) {
       setFormError(err.message || 'Could not save property.')

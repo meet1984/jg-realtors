@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react'
+import { Suspense, lazy, useCallback, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { AdminLayout } from './components/AdminLayout'
+import { LoadingState } from './components/FeedbackStates'
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { ProtectedRoute } from './components/ProtectedRoute'
@@ -14,11 +15,30 @@ import { Contact } from './pages/Contact'
 import { Home } from './pages/Home'
 import { Listings } from './pages/Listings'
 import { PropertyDetail } from './pages/PropertyDetail'
-import { AdminDashboard } from './pages/admin/AdminDashboard'
-import { AdminEnquiries } from './pages/admin/AdminEnquiries'
-import { AdminLogin } from './pages/admin/AdminLogin'
-import { AdminProperties } from './pages/admin/AdminProperties'
-import { AdminPropertyForm } from './pages/admin/AdminPropertyForm'
+
+const AdminLogin = lazy(() =>
+  import('./pages/admin/AdminLogin').then((m) => ({ default: m.AdminLogin })),
+)
+const AdminDashboard = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((m) => ({
+    default: m.AdminDashboard,
+  })),
+)
+const AdminProperties = lazy(() =>
+  import('./pages/admin/AdminProperties').then((m) => ({
+    default: m.AdminProperties,
+  })),
+)
+const AdminPropertyForm = lazy(() =>
+  import('./pages/admin/AdminPropertyForm').then((m) => ({
+    default: m.AdminPropertyForm,
+  })),
+)
+const AdminEnquiries = lazy(() =>
+  import('./pages/admin/AdminEnquiries').then((m) => ({
+    default: m.AdminEnquiries,
+  })),
+)
 
 function PublicShell({ children, cursorActive }) {
   return (
@@ -32,6 +52,14 @@ function PublicShell({ children, cursorActive }) {
       </main>
       <Footer />
       <MagneticCursor active={cursorActive} label="View Residence" />
+    </div>
+  )
+}
+
+function AdminFallback() {
+  return (
+    <div className="admin-auth-shell">
+      <LoadingState message="Loading admin portal…" />
     </div>
   )
 }
@@ -56,8 +84,15 @@ function AppRoutes() {
     <>
       <ScrollToTop />
       <Routes>
-        {/* Admin Routes (isolated from public Navbar/Footer/Cursor) */}
-        <Route path="/admin/login" element={<AdminLogin />} />
+        {/* Admin Routes (lazy-loaded & isolated from public chrome) */}
+        <Route
+          path="/admin/login"
+          element={
+            <Suspense fallback={<AdminFallback />}>
+              <AdminLogin />
+            </Suspense>
+          }
+        />
         <Route
           path="/admin"
           element={
@@ -66,11 +101,46 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<AdminDashboard />} />
-          <Route path="properties" element={<AdminProperties />} />
-          <Route path="properties/new" element={<AdminPropertyForm />} />
-          <Route path="properties/:id/edit" element={<AdminPropertyForm />} />
-          <Route path="enquiries" element={<AdminEnquiries />} />
+          <Route
+            index
+            element={
+              <Suspense fallback={<LoadingState message="Loading dashboard…" />}>
+                <AdminDashboard />
+              </Suspense>
+            }
+          />
+          <Route
+            path="properties"
+            element={
+              <Suspense fallback={<LoadingState message="Loading properties…" />}>
+                <AdminProperties />
+              </Suspense>
+            }
+          />
+          <Route
+            path="properties/new"
+            element={
+              <Suspense fallback={<LoadingState message="Loading form…" />}>
+                <AdminPropertyForm key="new" />
+              </Suspense>
+            }
+          />
+          <Route
+            path="properties/:id/edit"
+            element={
+              <Suspense fallback={<LoadingState message="Loading property…" />}>
+                <AdminPropertyForm key="edit" />
+              </Suspense>
+            }
+          />
+          <Route
+            path="enquiries"
+            element={
+              <Suspense fallback={<LoadingState message="Loading enquiries…" />}>
+                <AdminEnquiries />
+              </Suspense>
+            }
+          />
         </Route>
 
         {/* Public Routes */}
