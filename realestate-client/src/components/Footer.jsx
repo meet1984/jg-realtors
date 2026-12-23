@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useSiteMode } from '../context/useSiteMode'
+import { getContactConfig } from '../utils/contactConfig'
 
 const FOOTER_LINKS = [
   { label: 'Home', to: '/', end: true },
@@ -10,6 +11,7 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   const { isLive, backendReachable } = useSiteMode()
+  const { location } = getContactConfig()
 
   return (
     <footer className="site-footer">
@@ -89,7 +91,7 @@ export function Footer() {
 
         <div className="site-footer__bottom">
           <p className="site-footer__locations">
-            New Delhi &middot; Gurugram &middot; North Goa
+            {location || 'New Delhi · Gurugram · North Goa'}
           </p>
           <p className="site-footer__meta">
             Private appointments upon request

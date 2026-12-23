@@ -1,9 +1,20 @@
+import { Link, useSearchParams } from 'react-router-dom'
 import { ContactChannels } from '../../components/ContactChannels'
+import { WhatsAppContactForm } from '../../components/WhatsAppContactForm'
 import { Reveal } from '../../components/motion/Reveal'
-import { getContactConfig } from '../../utils/contactConfig'
+import { getStaticPropertyById } from '../../data/properties'
+import { formatInrPrice } from '../../utils/formatters'
 
 export function StaticContact() {
-  const contact = getContactConfig()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const propertyIdParam = searchParams.get('property')
+  const activeProperty = propertyIdParam
+    ? getStaticPropertyById(propertyIdParam)
+    : null
+
+  const clearPrefill = () => {
+    setSearchParams({})
+  }
 
   return (
     <div className="page-offset">
@@ -18,54 +29,66 @@ export function StaticContact() {
               Speak With Us <em>Directly</em>.
             </h1>
             <p className="page-hero__subtitle">
-              Reach our team by phone, WhatsApp, or email to arrange a private
-              viewing across New Delhi, Gurugram, or North Goa.
+              Send your enquiry straight to WhatsApp, or reach us by phone and
+              email to arrange a private viewing.
             </p>
           </Reveal>
         </div>
       </section>
 
-      <section className="contact-section" aria-label="Direct contact details">
+      <section className="contact-section" aria-label="Contact details and WhatsApp form">
         <div className="container">
           <div className="contact-grid">
             <Reveal className="contact-info" y={24}>
               <div className="contact-info__group">
                 <p className="section-label">
                   <span className="section-label__index">01</span>
-                  Phone, WhatsApp &amp; Email
+                  Direct Details &amp; Map
                 </p>
-                <ContactChannels showMap={false} />
-              </div>
-
-              <div className="contact-info__locations">
-                <p className="spec-item__label">Represented Locations</p>
-                <p className="contact-info__meta">
-                  Chattarpur Farms, New Delhi &middot; DLF Phase 5, Gurugram
-                  &middot; Assagao, North Goa
-                </p>
+                <ContactChannels showMap />
               </div>
             </Reveal>
 
             <Reveal delay={0.1} y={24} className="contact-form-panel">
-              <p className="section-label" style={{ marginBottom: '1rem' }}>
-                <span className="section-label__index">02</span>
-                Location Map
-              </p>
-              {contact.mapEmbedUrl ? (
-                <div className="contact-map-frame contact-map-frame--tall">
-                  <iframe
-                    title="Office location map"
-                    src={contact.mapEmbedUrl}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="contact-map-iframe"
-                  />
-                </div>
-              ) : (
-                <div className="contact-map-placeholder contact-map-frame--tall">
-                  <span>Map preview unavailable</span>
-                </div>
-              )}
+              <div className="detail-panel">
+                {activeProperty ? (
+                  <div className="contact-prefill">
+                    <div>
+                      <p className="spec-item__label">Enquiring About</p>
+                      <p className="contact-prefill__title">
+                        <Link
+                          to={`/listings/${activeProperty.id}`}
+                          className="property-card__title-btn"
+                        >
+                          {activeProperty.title}
+                        </Link>
+                      </p>
+                      <p className="property-card__location tabular-nums">
+                        {activeProperty.locality}, {activeProperty.city} &middot;{' '}
+                        {formatInrPrice(
+                          activeProperty.priceInr,
+                          activeProperty.purpose,
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-text-link"
+                      onClick={clearPrefill}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                ) : null}
+
+                <WhatsAppContactForm
+                  key={activeProperty?.id || 'general'}
+                  idPrefix="static-wa-contact"
+                  propertyId={activeProperty?.id || null}
+                  propertyTitle={activeProperty?.title || ''}
+                  saveToApi={false}
+                />
+              </div>
             </Reveal>
           </div>
         </div>

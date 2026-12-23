@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ContactChannels } from '../../components/ContactChannels'
-import { EnquiryForm } from '../../components/EnquiryForm'
+import { WhatsAppContactForm } from '../../components/WhatsAppContactForm'
 import { Reveal } from '../../components/motion/Reveal'
 import { publicApi } from '../../services/publicApi'
 import { formatInrPrice } from '../../utils/formatters'
@@ -47,8 +47,8 @@ export function LiveContact() {
               Speak With Us <em>Directly</em>.
             </h1>
             <p className="page-hero__subtitle">
-              Send an enquiry, call, or message on WhatsApp to arrange a private
-              viewing.
+              Submit the form to open your enquiry directly in WhatsApp and save
+              it to our appointments inbox.
             </p>
           </Reveal>
         </div>
@@ -99,13 +99,12 @@ export function LiveContact() {
                   </div>
                 ) : null}
 
-                <EnquiryForm
+                <WhatsAppContactForm
                   key={activeProperty?.id || 'general'}
-                  idPrefix="contact-enquiry"
+                  idPrefix="live-wa-contact"
                   propertyId={activeProperty?.id || null}
                   propertyTitle={activeProperty?.title || ''}
-                  source="contact_page"
-                  heading="Send an Enquiry"
+                  saveToApi
                 />
               </div>
             </Reveal>

@@ -266,8 +266,11 @@ export function PropertyDetail() {
                       <div className="detail-static-contact">
                         <p className="spec-item__label">Private Viewing</p>
                         <ContactChannels compact showMap={false} />
-                        <Link to="/contact" className="btn-primary">
-                          Contact Details &amp; Map
+                        <Link
+                          to={`/contact?property=${property.id}`}
+                          className="btn-primary"
+                        >
+                          Enquire on WhatsApp &rarr;
                         </Link>
                       </div>
                     )}
