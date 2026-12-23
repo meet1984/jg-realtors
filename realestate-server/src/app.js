@@ -37,6 +37,7 @@ export function createApp() {
   app.use(cookieParser())
   app.use(express.json({ limit: '100kb' }))
   app.use('/api/v1', apiLimiter)
+  app.use('/api/properties', apiLimiter, propertyRoutes)
 
   // Public uploaded images (served cleanly with nosniff from helmet)
   app.use('/uploads', express.static(uploadsDir))

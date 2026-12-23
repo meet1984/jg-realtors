@@ -1,4 +1,14 @@
-const API_BASE = `${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')}/api/v1`
+export function getApiOrigin() {
+  return (
+    import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_API_BASE_URL ||
+    ''
+  )
+    .trim()
+    .replace(/\/$/, '')
+}
+
+const API_BASE = `${getApiOrigin()}/api/v1`
 
 export class ApiError extends Error {
   constructor(message, status, code = 'API_ERROR', fields = null) {
@@ -15,7 +25,11 @@ export async function apiRequest(path, options = {}) {
   const isFormData = body instanceof FormData
 
   const finalHeaders = {
-    ...(isFormData ? {} : body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(isFormData
+      ? {}
+      : body !== undefined
+        ? { 'Content-Type': 'application/json' }
+        : {}),
     ...headers,
   }
 

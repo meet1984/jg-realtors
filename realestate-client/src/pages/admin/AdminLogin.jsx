@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { AdminUnavailable } from '../../components/ProtectedRoute'
 import { useAuth } from '../../context/useAuth'
+import { useSiteMode } from '../../context/useSiteMode'
 
 export function AdminLogin() {
+  const { backendReachable } = useSiteMode()
   const { admin, loading, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -11,6 +14,10 @@ export function AdminLogin() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  if (!backendReachable) {
+    return <AdminUnavailable />
+  }
 
   if (!loading && admin) {
     return <Navigate to={redirectTo} replace />

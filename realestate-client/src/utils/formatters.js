@@ -1,3 +1,5 @@
+import { getApiOrigin } from '../services/api'
+
 export const PROPERTY_TYPE_LABELS = {
   villa: 'Villa',
   penthouse: 'Penthouse',
@@ -58,9 +60,18 @@ export function formatArea(sqft) {
 
 export function resolveImageUrl(filePath) {
   if (!filePath) return ''
-  if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+  // Keep external URLs and bundled/inline local assets intact
+  if (
+    filePath.startsWith('http://') ||
+    filePath.startsWith('https://') ||
+    filePath.startsWith('data:') ||
+    filePath.startsWith('blob:')
+  ) {
     return filePath
   }
-  const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
-  return `${base}${filePath}`
+  // Prefix only backend-served uploads with the configured API origin
+  if (filePath.startsWith('/uploads/')) {
+    return `${getApiOrigin()}${filePath}`
+  }
+  return filePath
 }

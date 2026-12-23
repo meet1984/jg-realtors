@@ -4,12 +4,15 @@ import { MotionConfig } from 'framer-motion'
 import { AdminLayout } from './components/AdminLayout'
 import { LoadingState } from './components/FeedbackStates'
 import { Footer } from './components/Footer'
+import { ModeBootLoader } from './components/ModeBootLoader'
 import { Navbar } from './components/Navbar'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { ScrollToTop } from './components/ScrollToTop'
 import { MagneticCursor } from './components/motion/MagneticCursor'
 import { SmoothScrollProvider } from './components/motion/SmoothScroll'
 import { AuthProvider } from './context/AuthContext'
+import { SiteModeProvider } from './context/SiteModeContext'
+import { useSiteMode } from './context/useSiteMode'
 import { About } from './pages/About'
 import { Contact } from './pages/Contact'
 import { Home } from './pages/Home'
@@ -84,7 +87,7 @@ function AppRoutes() {
     <>
       <ScrollToTop />
       <Routes>
-        {/* Admin Routes (lazy-loaded & isolated from public chrome) */}
+        {/* Admin Routes (available only when backend is reachable) */}
         <Route
           path="/admin/login"
           element={
@@ -143,7 +146,7 @@ function AppRoutes() {
           />
         </Route>
 
-        {/* Public Routes */}
+        {/* Public Routes (shared URLs, mode-aware designs) */}
         <Route
           path="/"
           element={
@@ -190,14 +193,28 @@ function AppRoutes() {
   )
 }
 
+function ModeGate() {
+  const { checking } = useSiteMode()
+
+  if (checking) {
+    return <ModeBootLoader />
+  }
+
+  return (
+    <AuthProvider>
+      <SmoothScrollProvider>
+        <AppRoutes />
+      </SmoothScrollProvider>
+    </AuthProvider>
+  )
+}
+
 function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <AuthProvider>
-        <SmoothScrollProvider>
-          <AppRoutes />
-        </SmoothScrollProvider>
-      </AuthProvider>
+      <SiteModeProvider>
+        <ModeGate />
+      </SiteModeProvider>
     </MotionConfig>
   )
 }

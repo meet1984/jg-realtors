@@ -1,13 +1,16 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useSiteMode } from '../context/useSiteMode'
 
 const FOOTER_LINKS = [
   { label: 'Home', to: '/', end: true },
   { label: 'About', to: '/about', end: false },
-  { label: 'All Properties', to: '/listings', end: false },
+  { label: 'Listings', to: '/listings', end: false },
   { label: 'Contact', to: '/contact', end: false },
 ]
 
 export function Footer() {
+  const { isLive, backendReachable } = useSiteMode()
+
   return (
     <footer className="site-footer">
       <div className="container">
@@ -18,8 +21,8 @@ export function Footer() {
               <span>Jassi</span>
             </Link>
             <p className="site-footer__summary">
-              Private architectural residences managed directly with verified
-              listings and personal viewings.
+              Private architectural residences managed with quiet care and
+              personal viewings.
             </p>
           </div>
 
@@ -45,30 +48,48 @@ export function Footer() {
           </nav>
 
           <div className="site-footer__col">
-            <p className="site-footer__label">Portal</p>
+            <p className="site-footer__label">Explore</p>
             <ul className="site-footer__list">
-              <li>
-                <Link to="/listings?purpose=sale" className="site-footer__link">
-                  Properties for Sale
-                </Link>
-              </li>
-              <li>
-                <Link to="/listings?purpose=rent" className="site-footer__link">
-                  Properties for Rent
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin" className="site-footer__link">
-                  Admin Login
-                </Link>
-              </li>
+              {isLive ? (
+                <>
+                  <li>
+                    <Link
+                      to="/listings?purpose=sale"
+                      className="site-footer__link"
+                    >
+                      Properties for Sale
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/listings?purpose=rent"
+                      className="site-footer__link"
+                    >
+                      Properties for Rent
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <li>
+                  <Link to="/listings" className="site-footer__link">
+                    Architectural Collection
+                  </Link>
+                </li>
+              )}
+              {backendReachable ? (
+                <li>
+                  <Link to="/admin" className="site-footer__link">
+                    Admin Login
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         </div>
 
         <div className="site-footer__bottom">
           <p className="site-footer__locations">
-            Jassi &middot; Curated Real Estate
+            New Delhi &middot; Gurugram &middot; North Goa
           </p>
           <p className="site-footer__meta">
             Private appointments upon request

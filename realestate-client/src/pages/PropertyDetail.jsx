@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ContactChannels } from '../components/ContactChannels'
 import { EnquiryForm } from '../components/EnquiryForm'
 import {
   EmptyState,
@@ -8,6 +9,8 @@ import {
 } from '../components/FeedbackStates'
 import { ParallaxImage } from '../components/motion/ParallaxImage'
 import { Reveal } from '../components/motion/Reveal'
+import { useSiteMode } from '../context/useSiteMode'
+import { getStaticPropertyById } from '../data/properties'
 import { publicApi } from '../services/publicApi'
 import {
   formatArea,
@@ -19,43 +22,54 @@ import {
 
 export function PropertyDetail() {
   const { id } = useParams()
-  const [property, setProperty] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [notFound, setNotFound] = useState(false)
+  const { isLive } = useSiteMode()
+
+  const staticProperty = !isLive ? getStaticPropertyById(id) : null
+
+  const [liveState, setLiveState] = useState({
+    id: null,
+    property: null,
+    error: '',
+    notFound: false,
+  })
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
+    if (!isLive) return undefined
     let active = true
     publicApi
       .getProperty(id)
       .then((res) => {
         if (!active) return
-        setProperty(res.data)
-        setError('')
-        setNotFound(false)
+        setLiveState({
+          id,
+          property: res.data,
+          error: '',
+          notFound: false,
+        })
       })
       .catch((err) => {
         if (!active) return
-        if (err.status === 404) {
-          setNotFound(true)
-        } else {
-          setError(err.message || 'Unable to load this property.')
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false)
+        setLiveState({
+          id,
+          property: null,
+          error: err.status === 404 ? '' : err.message || 'Unable to load this property.',
+          notFound: err.status === 404,
+        })
       })
 
     return () => {
       active = false
     }
-  }, [id, reloadKey])
+  }, [id, isLive, reloadKey])
+
+  const loading = isLive && liveState.id !== id
+  const property = isLive ? (liveState.id === id ? liveState.property : null) : staticProperty
+  const notFound = isLive ? (liveState.id === id && liveState.notFound) : !staticProperty
+  const error = isLive && liveState.id === id ? liveState.error : ''
 
   const handleRetry = () => {
-    setLoading(true)
-    setError('')
-    setNotFound(false)
+    setLiveState({ id: null, property: null, error: '', notFound: false })
     setReloadKey((k) => k + 1)
   }
 
@@ -65,7 +79,7 @@ export function PropertyDetail() {
         <div className="container">
           <div className="detail-topbar">
             <Link to="/listings" className="admin-text-link">
-              &larr; Back to All Properties
+              &larr; {isLive ? 'Back to All Properties' : 'Back to Collection'}
             </Link>
             {property ? (
               <p className="section-label">
@@ -80,10 +94,14 @@ export function PropertyDetail() {
           ) : notFound ? (
             <EmptyState
               title="Property not found"
-              description="This listing may have been removed or is no longer published."
+              description={
+                isLive
+                  ? 'This listing may have been removed or is no longer published.'
+                  : 'This residence could not be found in the collection.'
+              }
               action={
                 <Link to="/listings" className="btn-primary">
-                  Browse All Properties
+                  {isLive ? 'Browse All Properties' : 'View Collection'}
                 </Link>
               }
             />
@@ -91,8 +109,10 @@ export function PropertyDetail() {
             <ErrorState message={error} onRetry={handleRetry} />
           ) : property ? (
             <>
-              <a href="#property-enquiry" className="detail-mobile-jump">
-                Skip to Specs &amp; Enquiry &darr;
+              <a href="#property-action-panel" className="detail-mobile-jump">
+                {isLive
+                  ? 'Skip to Specs & Enquiry ↓'
+                  : 'Skip to Specs & Contact ↓'}
               </a>
 
               <div className="detail-split">
@@ -103,7 +123,7 @@ export function PropertyDetail() {
                 >
                   {property.images.length === 0 ? (
                     <div className="property-card__placeholder detail-gallery__empty">
-                      <span>No photos uploaded yet</span>
+                      <span>No photos available</span>
                     </div>
                   ) : (
                     property.images.map((image, index) => {
@@ -121,7 +141,7 @@ export function PropertyDetail() {
                             >
                               <ParallaxImage
                                 src={resolveImageUrl(image.filePath)}
-                                alt={`${property.title} — photo ${index + 1}`}
+                                alt={image.originalName || `${property.title} — photo ${index + 1}`}
                                 frameClassName="detail-gallery__parallax"
                                 className="detail-gallery__img"
                                 range={20}
@@ -135,7 +155,10 @@ export function PropertyDetail() {
                                 {String(property.images.length).padStart(2, '0')}
                               </span>
                               <span>
-                                {image.isCover ? 'Cover Photograph' : property.locality}
+                                {image.originalName ||
+                                  (image.isCover
+                                    ? 'Cover Photograph'
+                                    : property.locality)}
                               </span>
                             </figcaption>
                           </figure>
@@ -145,8 +168,8 @@ export function PropertyDetail() {
                   )}
                 </div>
 
-                {/* Right Panel (50%, Sticky): Specs, Description, Amenities & Enquiry */}
-                <aside id="property-enquiry" className="detail-panel-wrap">
+                {/* Right Panel (50%, Sticky): Specs & Mode-Aware Contact Panel */}
+                <aside id="property-action-panel" className="detail-panel-wrap">
                   <div className="detail-panel">
                     <div className="detail-panel__header">
                       <div className="detail-panel__top-row">
@@ -222,21 +245,32 @@ export function PropertyDetail() {
                       </div>
                     ) : null}
 
-                    <EnquiryForm
-                      key={property.id}
-                      idPrefix="detail-enquiry"
-                      propertyId={property.id}
-                      propertyTitle={property.title}
-                      source="property_detail"
-                      heading="Enquire About This Residence"
-                    />
-
-                    <Link
-                      to={`/contact?property=${property.id}`}
-                      className="btn-secondary"
-                    >
-                      Open Full Contact Page
-                    </Link>
+                    {isLive ? (
+                      <>
+                        <EnquiryForm
+                          key={property.id}
+                          idPrefix="detail-enquiry"
+                          propertyId={property.id}
+                          propertyTitle={property.title}
+                          source="property_detail"
+                          heading="Enquire About This Residence"
+                        />
+                        <Link
+                          to={`/contact?property=${property.id}`}
+                          className="btn-secondary"
+                        >
+                          Open Full Contact Page
+                        </Link>
+                      </>
+                    ) : (
+                      <div className="detail-static-contact">
+                        <p className="spec-item__label">Private Viewing</p>
+                        <ContactChannels compact showMap={false} />
+                        <Link to="/contact" className="btn-primary">
+                          Contact Details &amp; Map
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </aside>
               </div>

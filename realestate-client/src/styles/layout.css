@@ -2204,6 +2204,99 @@
   }
 }
 
+/* Dual-Mode: Boot Loader, Static Brochure & Direct Contact Variants */
+.mode-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.mode-loader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.mode-loader__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-wordmark);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.mode-loader__track {
+  width: 9rem;
+  height: 1px;
+  background-color: var(--border-subtle);
+  overflow: hidden;
+}
+
+.mode-loader__bar {
+  width: 45%;
+  height: 100%;
+  background-color: var(--color-accent-hover);
+  animation: mode-loader-slide 1.2s var(--ease-architectural) infinite;
+}
+
+@keyframes mode-loader-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.showcase--brochure {
+  padding-block: clamp(4rem, 8vw, 7.5rem);
+}
+
+.contact-channels--compact .contact-channel-card {
+  padding: var(--space-4);
+}
+
+.contact-channels--compact .contact-channel-card__value {
+  font-size: 1.25rem;
+}
+
+.contact-channel-card__note {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.contact-map-frame--tall {
+  aspect-ratio: 4 / 3;
+  min-height: 22rem;
+}
+
+.detail-static-contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-loader__bar {
+    animation: none;
+    width: 100%;
+  }
+}
+
 /* Reduced Motion Fallback for CSS transitions */
 @media (prefers-reduced-motion: reduce) {
 

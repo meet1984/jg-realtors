@@ -1,13 +1,10 @@
 import { Link } from 'react-router-dom'
+import studyFacade from '../assets/properties/study-facade.jpg'
+import studyInterior from '../assets/properties/study-interior.jpg'
 import { ParallaxImage } from './motion/ParallaxImage'
 import { Reveal } from './motion/Reveal'
 
-const STUDY_PRIMARY_URL =
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85'
-const STUDY_SECONDARY_URL =
-  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85'
-
-export function EditorialPhilosophy({ compact = false }) {
+export function EditorialPhilosophy({ compact = false, sectionIndex = '01' }) {
   if (compact) {
     return (
       <section
@@ -19,7 +16,7 @@ export function EditorialPhilosophy({ compact = false }) {
           <div className="philosophy__grid">
             <Reveal className="philosophy__rail" y={18}>
               <p className="section-label">
-                <span className="section-label__index">02</span>
+                <span className="section-label__index">{sectionIndex}</span>
                 About
               </p>
               <div className="section-rule" aria-hidden="true" />
@@ -36,8 +33,8 @@ export function EditorialPhilosophy({ compact = false }) {
               <Reveal delay={0.16} y={20} className="philosophy__compact-body">
                 <p className="philosophy__prose">
                   We represent residences built around natural stone, generous
-                  daylight, and calm spatial flow — curated directly and updated
-                  in real time from our private database.
+                  daylight, and calm spatial flow — shaped for weather, light,
+                  and generations.
                 </p>
                 <Link to="/about" className="vertical-card__cta">
                   Read Full Philosophy
@@ -61,8 +58,8 @@ export function EditorialPhilosophy({ compact = false }) {
         <div className="philosophy__grid">
           <Reveal className="philosophy__rail" y={18}>
             <p className="section-label">
-              <span className="section-label__index">01</span>
-              Philosophy
+              <span className="section-label__index">{sectionIndex}</span>
+              Story
             </p>
             <div className="section-rule" aria-hidden="true" />
           </Reveal>
@@ -78,15 +75,15 @@ export function EditorialPhilosophy({ compact = false }) {
             <Reveal delay={0.18} y={22} className="philosophy__prose-grid">
               <p className="philosophy__prose">
                 Every residence in our portfolio begins with geology and craft:
-                natural regional stone, honest joinery, and sheltered courtyards
-                shaped for heat, breeze, and monsoon. We favor surfaces that
-                deepen with time rather than imitate novelty.
+                hand-cut Dholpur stone around a sunken reflection courtyard, or
+                restored laterite masonry opened to the monsoon. We favor
+                surfaces that deepen with weather rather than imitate novelty.
               </p>
 
               <p className="philosophy__prose">
                 Architecture is equally defined by what it leaves unbuilt. From
-                floor-to-ceiling glazing framing wide horizons to shaded
-                verandas between garden and room, each home pairs generous
+                floor-to-ceiling glazing framing wide horizons to shaded teak
+                pavilions between garden and room, each home pairs generous
                 daylight with private stillness.
               </p>
             </Reveal>
@@ -101,7 +98,7 @@ export function EditorialPhilosophy({ compact = false }) {
           >
             <figure className="editorial-figure__inner">
               <ParallaxImage
-                src={STUDY_PRIMARY_URL}
+                src={studyFacade}
                 alt="Contemporary architectural residence framed by warm natural light, stone, and generous glazing"
                 frameClassName="editorial-figure__frame editorial-figure__frame--landscape"
                 className="editorial-figure__img"
@@ -125,7 +122,7 @@ export function EditorialPhilosophy({ compact = false }) {
           >
             <figure className="editorial-figure__inner">
               <ParallaxImage
-                src={STUDY_SECONDARY_URL}
+                src={studyInterior}
                 alt="Quiet architectural interior showcasing clean spatial proportion and daylight planes"
                 frameClassName="editorial-figure__frame editorial-figure__frame--portrait"
                 className="editorial-figure__img"

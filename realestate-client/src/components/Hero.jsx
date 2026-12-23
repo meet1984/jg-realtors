@@ -6,13 +6,16 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion'
+import heroCourtyard from '../assets/properties/hero-courtyard.jpg'
 import { EASE_ARCHITECTURAL } from './motion/motionTokens'
 import { Reveal } from './motion/Reveal'
 
-const HERO_IMAGE_URL =
-  'https://images.unsplash.com/photo-1760261131012-f63e216ecdb9?auto=format&fit=crop&w=2400&q=85'
-
-export function Hero({ featuredProperty = null, children }) {
+export function Hero({
+  featuredProperty = null,
+  eyebrow = 'Private Architectural Real Estate',
+  subtitle = 'Curated residences crafted around natural stone, daylight, and calm proportion.',
+  children,
+}) {
   const heroRef = useRef(null)
   const prefersReducedMotion = useReducedMotion()
 
@@ -34,7 +37,7 @@ export function Hero({ featuredProperty = null, children }) {
           transition={{ duration: 1.35, ease: EASE_ARCHITECTURAL }}
         >
           <img
-            src={HERO_IMAGE_URL}
+            src={heroCourtyard}
             alt="Sunlit minimalist stone courtyard with still reflection pool and architectural arches"
             className="hero__image"
             loading="eager"
@@ -50,7 +53,7 @@ export function Hero({ featuredProperty = null, children }) {
           <Reveal immediate delay={0.1} y={18} duration={0.8}>
             <p className="hero__eyebrow">
               <span className="hero__eyebrow-rule" aria-hidden="true" />
-              <span>Private Architectural Real Estate</span>
+              <span>{eyebrow}</span>
             </p>
           </Reveal>
 
@@ -61,10 +64,7 @@ export function Hero({ featuredProperty = null, children }) {
           </Reveal>
 
           <Reveal immediate delay={0.36} y={20} duration={0.85}>
-            <p className="hero__subtitle">
-              Discover curated residences managed directly through our private
-              catalog.
-            </p>
+            <p className="hero__subtitle">{subtitle}</p>
           </Reveal>
         </div>
 
