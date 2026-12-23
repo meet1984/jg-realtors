@@ -21,7 +21,7 @@ export const env = {
   cookieName: process.env.COOKIE_NAME || 'jassi_token',
 
   admin: {
-    name: process.env.ADMIN_NAME || 'Jassi Admin',
+    name: process.env.ADMIN_NAME || 'JG Realtors Admin',
     email: process.env.ADMIN_EMAIL || '',
     password: process.env.ADMIN_PASSWORD || '',
   },

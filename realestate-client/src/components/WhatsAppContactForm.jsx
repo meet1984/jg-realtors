@@ -77,7 +77,7 @@ export function WhatsAppContactForm({
       return
     }
 
-    const lines = ['Hello, I would like to enquire with Jassi Real Estate.', '']
+    const lines = ['Hello, I would like to enquire with JG Realtors.', '']
     if (propertyTitle) lines.push(`Property: ${propertyTitle}`)
     lines.push(`Name: ${formData.name.trim()}`)
     lines.push(`Phone: ${formData.phone.trim()}`)

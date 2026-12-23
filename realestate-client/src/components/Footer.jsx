@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useSiteMode } from '../context/useSiteMode'
 import { getContactConfig } from '../utils/contactConfig'
+import { BrandMark } from './BrandMark'
 
 const FOOTER_LINKS = [
   { label: 'Home', to: '/', end: true },
@@ -19,8 +20,7 @@ export function Footer() {
         <div className="site-footer__grid">
           <div className="site-footer__brand-col">
             <Link to="/" className="site-header__brand site-footer__brand">
-              <span className="site-header__brand-mark" aria-hidden="true" />
-              <span>Jassi</span>
+              <BrandMark size="md" showSubtitle />
             </Link>
             <p className="site-footer__summary">
               Private architectural residences managed with quiet care and

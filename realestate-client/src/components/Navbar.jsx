@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { EASE_ARCHITECTURAL } from './motion/motionTokens'
+import { BrandMark } from './BrandMark'
 
 const NAV_LINKS = [
   { label: 'Home', to: '/', end: true },
@@ -49,9 +50,8 @@ export function Navbar() {
         transition={{ duration: 0.75, ease: EASE_ARCHITECTURAL }}
       >
         <div className="container site-header__inner">
-          <Link to="/" className="site-header__brand" aria-label="Jassi — Home">
-            <span className="site-header__brand-mark" aria-hidden="true" />
-            <span>Jassi</span>
+          <Link to="/" className="site-header__brand" aria-label="JG Realtors — Home">
+            <BrandMark size="sm" />
           </Link>
 
           <nav className="site-header__nav" aria-label="Primary">
@@ -115,8 +115,7 @@ export function Navbar() {
                 className="site-header__brand"
                 onClick={closeMenu}
               >
-                <span className="site-header__brand-mark" aria-hidden="true" />
-                <span>Jassi</span>
+                <BrandMark size="sm" />
               </Link>
               <button
                 type="button"

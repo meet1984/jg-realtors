@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { BrandMark } from './BrandMark'
 
 const ADMIN_NAV = [
   { label: 'Dashboard', to: '/admin', end: true },
@@ -32,8 +33,7 @@ export function AdminLayout() {
       {/* Mobile Topbar */}
       <header className="admin-mobile-bar">
         <Link to="/admin" className="site-header__brand">
-          <span className="site-header__brand-mark" aria-hidden="true" />
-          <span>Jassi Admin</span>
+          <BrandMark size="sm" label="JG Realtors" />
         </Link>
         <button
           type="button"
@@ -56,8 +56,7 @@ export function AdminLayout() {
             className="site-header__brand"
             onClick={() => setNavOpen(false)}
           >
-            <span className="site-header__brand-mark" aria-hidden="true" />
-            <span>Jassi</span>
+            <BrandMark size="md" showSubtitle />
           </Link>
           <p className="admin-sidebar__subtitle">Admin Portal</p>
         </div>

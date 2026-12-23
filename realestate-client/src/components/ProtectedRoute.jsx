@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useSiteMode } from '../context/useSiteMode'
 import { LoadingState } from './FeedbackStates'
+import { BrandMark } from './BrandMark'
 
 export function AdminUnavailable() {
   return (
@@ -9,8 +10,7 @@ export function AdminUnavailable() {
       <div className="admin-auth-card">
         <div className="admin-auth-card__brand">
           <Link to="/" className="site-header__brand admin-auth-brand">
-            <span className="site-header__brand-mark" aria-hidden="true" />
-            <span>Jassi</span>
+            <BrandMark size="md" showSubtitle />
           </Link>
           <p className="section-label">Admin Portal</p>
         </div>

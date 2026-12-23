@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AdminUnavailable } from '../../components/ProtectedRoute'
 import { useAuth } from '../../context/useAuth'
 import { useSiteMode } from '../../context/useSiteMode'
+import { BrandMark } from '../../components/BrandMark'
 
 export function AdminLogin() {
   const { backendReachable } = useSiteMode()
@@ -57,8 +58,7 @@ export function AdminLogin() {
       <div className="admin-auth-card">
         <div className="admin-auth-card__brand">
           <Link to="/" className="site-header__brand admin-auth-brand">
-            <span className="site-header__brand-mark" aria-hidden="true" />
-            <span>Jassi</span>
+            <BrandMark size="md" showSubtitle />
           </Link>
           <p className="section-label">Admin Portal</p>
         </div>
